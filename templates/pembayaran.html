@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Pembayaran – SamsatGo{% endblock %}
+{% block content %}
+
+<section class="bg-gradient-to-br from-blue-900 to-brand py-12 text-white">
+  <div class="max-w-4xl mx-auto px-4 text-center">
+    <h1 class="text-3xl font-extrabold mb-2">Pembayaran</h1>
+    <p class="text-blue-100">Selesaikan pembayaran layanan SamsatGo Anda</p>
+  </div>
+</section>
+
+<section class="py-12 bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Left: Payment Form -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Plan Selector -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-lg font-bold text-gray-900 mb-5">Choose your plan</h2>
+          <div class="grid grid-cols-2 gap-4 mb-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="plan" value="yearly" class="hidden peer" checked>
+              <div class="border-2 peer-checked:border-brand peer-checked:bg-blue-50 border-gray-200 rounded-xl p-4 text-center transition-all">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                  <span class="font-bold text-gray-900">Yearly</span>
+                  <span class="text-xs bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">-16%</span>
+                </div>
+                <p class="text-brand font-extrabold text-lg">$120<span class="text-sm font-normal text-gray-500">/year</span></p>
+                <p class="text-xs text-gray-500">$12/month</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="plan" value="monthly" class="hidden peer">
+              <div class="border-2 peer-checked:border-brand peer-checked:bg-blue-50 border-gray-200 rounded-xl p-4 text-center transition-all">
+                <span class="font-bold text-gray-900 block mb-1">Monthly</span>
+                <p class="text-brand font-extrabold text-lg">$12<span class="text-sm font-normal text-gray-500">/month</span></p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-lg font-bold text-gray-900 mb-5">Metode Pembayaran</h2>
+          <div class="flex gap-3 mb-6">
+            <button id="tab-card" onclick="switchTab('card')"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-semibold border-2 border-brand bg-blue-50 text-brand rounded-xl transition-all">
+              <i class="fas fa-credit-card"></i> Card
+            </button>
+            <button id="tab-bank" onclick="switchTab('bank')"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-semibold border-2 border-gray-200 text-gray-500 rounded-xl transition-all hover:border-gray-300">
+              <i class="fas fa-building-columns"></i> Bank Transfer
+            </button>
+          </div>
+
+          <!-- Card Form -->
+          <div id="form-card" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Credit card details</label>
+              <div class="relative">
+                <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" id="card-number"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all">
+                <i class="fas fa-credit-card absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <input type="text" placeholder="MM / YYYY" maxlength="7"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all">
+              <input type="text" placeholder="CVC" maxlength="3"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all">
+            </div>
+            <p class="text-xs text-gray-500">By providing your card information, you allow us to charge your card for future payments in accordance with their terms.</p>
+          </div>
+
+          <!-- Bank Transfer Form -->
+          <div id="form-bank" class="hidden space-y-4">
+            <p class="text-sm text-gray-600">Pilih bank untuk transfer:</p>
+            <div class="grid grid-cols-2 gap-3">
+              {% for bank in ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB'] %}
+              <label class="cursor-pointer">
+                <input type="radio" name="bank" value="{{ bank }}" class="hidden peer">
+                <div class="border-2 peer-checked:border-brand peer-checked:bg-blue-50 border-gray-200 rounded-xl p-3 text-center text-sm font-semibold text-gray-700 hover:border-gray-300 transition-all">
+                  {{ bank }}
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+            <p class="text-xs text-gray-500">Kode Virtual Account akan dikirimkan ke email Anda setelah konfirmasi pembayaran.</p>
+          </div>
+        </div>
+
+        <!-- Billing Address -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-lg font-bold text-gray-900 mb-5">Billing address</h2>
+          <div class="space-y-4">
+            <div class="relative">
+              <select class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all appearance-none">
+                <option>Indonesia</option>
+                <option>Malaysia</option>
+                <option>Singapura</option>
+              </select>
+              <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+            </div>
+            <input type="text" placeholder="Postal code"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all">
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Summary -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+          <h2 class="text-lg font-bold text-gray-900 mb-5">Ringkasan Pembayaran</h2>
+
+          <!-- Discount Code -->
+          <div class="mb-5">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Discount code</label>
+            <div class="flex gap-2">
+              <input type="text" id="discount-code" placeholder="NEWMEMBER"
+                class="flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand transition-all">
+              <button onclick="applyDiscount()" class="px-4 py-2.5 bg-brand text-white text-sm font-semibold rounded-xl hover:bg-brand-dark transition-colors">
+                Pakai
+              </button>
+            </div>
+            <p id="discount-msg" class="text-xs text-green-600 font-medium mt-1 hidden"><i class="fas fa-circle-check mr-1"></i>Kode diskon berhasil diterapkan!</p>
+          </div>
+
+          <div class="space-y-3 border-t border-gray-100 pt-4">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600">Price</span>
+              <span class="font-semibold" id="price-display">$144</span>
+            </div>
+            <div class="flex justify-between text-sm" id="discount-row">
+              <span class="text-gray-600">Discount</span>
+              <span class="font-semibold text-green-600" id="discount-display">-$0</span>
+            </div>
+            <div class="flex justify-between pt-3 border-t border-gray-100">
+              <span class="font-bold text-gray-900">Total due</span>
+              <span class="font-bold text-brand text-xl" id="total-display">$144</span>
+            </div>
+          </div>
+
+          <button onclick="processPayment()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl transition-colors mt-5 shadow-md">
+            Upgrade to Premium
+          </button>
+          <button onclick="history.back()" class="w-full text-gray-500 text-sm py-2 hover:text-gray-700 transition-colors">
+            cancel
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Success Modal -->
+<div id="success-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl">
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+      <i class="fas fa-circle-check text-green-500 text-4xl"></i>
+    </div>
+    <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Pembayaran Berhasil!</h2>
+    <p class="text-gray-500 text-sm mb-6">Transaksi Anda telah berhasil diproses. Bukti pembayaran akan dikirimkan ke email Anda.</p>
+    <a href="{{ url_for('index') }}" class="w-full inline-block bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl transition-colors">
+      Kembali ke Beranda
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  function switchTab(tab) {
+    const cardForm = document.getElementById('form-card');
+    const bankForm = document.getElementById('form-bank');
+    const tabCard = document.getElementById('tab-card');
+    const tabBank = document.getElementById('tab-bank');
+    if (tab === 'card') {
+      cardForm.classList.remove('hidden');
+      bankForm.classList.add('hidden');
+      tabCard.classList.add('border-brand', 'bg-blue-50', 'text-brand');
+      tabCard.classList.remove('border-gray-200', 'text-gray-500');
+      tabBank.classList.remove('border-brand', 'bg-blue-50', 'text-brand');
+      tabBank.classList.add('border-gray-200', 'text-gray-500');
+    } else {
+      bankForm.classList.remove('hidden');
+      cardForm.classList.add('hidden');
+      tabBank.classList.add('border-brand', 'bg-blue-50', 'text-brand');
+      tabBank.classList.remove('border-gray-200', 'text-gray-500');
+      tabCard.classList.remove('border-brand', 'bg-blue-50', 'text-brand');
+      tabCard.classList.add('border-gray-200', 'text-gray-500');
+    }
+  }
+
+  // Format card number
+  document.getElementById('card-number')?.addEventListener('input', function(e) {
+    let val = e.target.value.replace(/\D/g, '').substring(0, 16);
+    e.target.value = val.replace(/(.{4})/g, '$1 ').trim();
+  });
+
+  function applyDiscount() {
+    const code = document.getElementById('discount-code').value.trim().toUpperCase();
+    const msg = document.getElementById('discount-msg');
+    const discountDisplay = document.getElementById('discount-display');
+    const totalDisplay = document.getElementById('total-display');
+    if (code === 'NEWMEMBER') {
+      discountDisplay.textContent = '-$24';
+      totalDisplay.textContent = '$120';
+      msg.classList.remove('hidden');
+    } else {
+      msg.classList.add('hidden');
+      discountDisplay.textContent = '-$0';
+      totalDisplay.textContent = '$144';
+    }
+  }
+
+  function processPayment() {
+    document.getElementById('success-modal').classList.remove('hidden');
+  }
+</script>
+{% endblock %}
